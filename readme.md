@@ -6,6 +6,17 @@
 
 **CapsWriter-Offline** 是一个专为 Windows 打造的**完全离线**语音输入工具。
 
+## 🎙️ 录音与识别提示
+
+按住 `CapsLock` 或鼠标侧键 `X2` 说话，屏幕底部中央的悬浮窗会显示录音和识别状态。收到最终识别结果后，悬浮窗自动消失。
+
+| 按住说话 · 正在录音 | 松开按键 · 正在识别 |
+| :---: | :---: |
+| ![录音时，蓝绿色波形随麦克风音量起伏](assets/voice-recording.png) | ![识别时，紫色圆点依次跳动](assets/voice-recognizing.png) |
+| 蓝绿色波形随音量起伏。 | 紫色圆点依次跳动，等待识别结果。 |
+
+已有识别服务的 Windows 64 位用户可直接下载 [客户端 2.6.1（ZIP）](https://github.com/lanizz/CapsWriter-Offline/releases/download/client-v2.6.1/CapsWriter-Offline-Client-2.6.1-win-x64.zip)。解压到独立目录，退出旧客户端，再运行新版 `start_client.exe`。
+
 ## ✨ 核心特性
 
 -   **语音输入**：按住 `CapsLock键` 或 `鼠标侧键X2` 说话，松开即输入，超低延迟，默认去除末尾逗句号。支持对讲机模式和单击录音模式。
