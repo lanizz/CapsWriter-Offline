@@ -94,7 +94,8 @@ class CapsWriterServer:
         self.is_alive = True
 
         # 注册退出信号处理
-        register_signal(self.stop)
+        if not os.getenv('CAPSWRITER_SERVICE'):
+            register_signal(self.stop)
 
         # 托盘图标
         self.tray_manager.start()
@@ -102,6 +103,8 @@ class CapsWriterServer:
 
         # 拉起识别子进程
         self.process_manager.start()
+        if not self.is_alive:
+            return
         
         # 开启网络服务监听 (接管当前线程直至退出)
         try:

@@ -56,6 +56,11 @@ except:
 
 # 隐藏导入 - 确保所有需要的模块都被包含
 hiddenimports += [
+    'soundfile', 'sentencepiece', 'pydub', 'winerror',
+    'servicemanager', 'win32service', 'win32serviceutil', 'win32job',
+    'win32api', 'win32event', 'win32gui', 'win32process', 'psutil',
+    'PIL.ImageTk', 'pynput.keyboard._win32', 'pynput.mouse._win32',
+    'websockets.asyncio.client', 'websockets.asyncio.server',
     'websockets',
     'websockets.client',
     'websockets.server',
@@ -146,8 +151,7 @@ for name, src, type in a_2.binaries:
         ('\\cuda\\v' in src_lower and '\\bin\\' in src_lower)
     )
     is_unwanted_onnx_dll = (
-        'onnxruntime_providers_cuda.dll' in name.lower() or
-        'directml.dll' in name.lower()
+        'onnxruntime_providers_cuda.dll' in name.lower()
     )
 
     if not is_system_cuda_dll and not is_unwanted_onnx_dll:
@@ -243,57 +247,19 @@ coll = COLLECT(
 
 
 # 复制额外所需的文件（只复制用户自己写的文件）
-my_files = [
-    'config_client.py',
-    'config_server.py',
-    'core_server.py',
-    'core_client.py',
-    'hot.txt',
-    'hot-server.txt',
-    'hot-rule.txt',
-    'readme.md',
-    'LICENSE'
-]
-my_folders = []     # 这里是要复制的文件夹
-dest_root = join('dist', basename(coll.name))
+from pathlib import Path
+from subprocess import check_output
+from shutil import copy2
 
-# 复制文件夹中的文件
-for folder in my_folders:
-    if not exists(folder):
+# 仅复制受版本控制的源码、图标和模板，不链接本地模型、日志和用户目录。
+root = Path(coll.name)
+paths = check_output([
+    'git', 'ls-files', '-z', 'core', 'LLM', 'config_client.py', 'config_server.py',
+    'hot.txt', 'hot-server.txt', 'hot-rule.txt', 'assets/icon.ico', 'assets/demo.png', 'assets/sponsor.jpg', 'assets/voice-*.png', 'readme.md', 'LICENSE'
+]).decode('utf-8').split(chr(0))
+for name in paths:
+    if not name or name.endswith(('.bak', '.ipynb')):
         continue
-    for dirpath, dirnames, filenames in walk(folder):
-        for filename in filenames:
-            src_file = join(dirpath, filename)
-            if exists(src_file):
-                my_files.append(src_file)
-
-# 执行文件复制到根目录（不是 internal）
-for file in my_files:
-    if not exists(file):
-        continue
-    # 保持相对路径结构
-    rel_path = file.replace('\\', '/') if '\\' in file else file
-    dest_file = join(dest_root, rel_path)
-    dest_folder = dirname(dest_file)
-    makedirs(dest_folder, exist_ok=True)
-    copyfile(file, dest_file)
-
-
-# 为 models 文件夹建立链接，免去复制大文件
-from platform import system
-from subprocess import run
-
-if system() == 'Windows':
-    link_folders = ['models', 'assets', 'core', 'LLM', 'docs', 'log']  
-    for folder in link_folders:
-        if not exists(folder):
-            continue
-        dest_folder = join(dest_root, folder)
-        if exists(dest_folder):
-            rmtree(dest_folder)
-        # 使用管理员权限运行的命令提示符来创建目录连接符
-        cmd = ['mklink', '/j', dest_folder, folder]
-        try:
-            run(cmd, shell=True, check=True)
-        except:
-            print(f'警告：无法创建目录连接符 {dest_folder}，请手动创建或复制文件夹')
+    dst = root / name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    copy2(name, dst)

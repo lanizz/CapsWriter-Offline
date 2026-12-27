@@ -49,7 +49,7 @@ class ProcessManager:
         state.sockets_id = Manager().list()
         
         # 获取标准输入文件描述符，用于 Windows 下的信号传递补丁
-        stdin_fn = sys.stdin.fileno()
+        stdin_fn = sys.stdin.fileno() if sys.stdin is not None else None
         
         # 3. 创建并启动进程
         self._process = Process(

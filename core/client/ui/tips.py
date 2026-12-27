@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 
 from rich.markdown import Markdown
 
@@ -27,6 +29,8 @@ def _format_shortcut_name(key: str) -> str:
     Returns:
         str: 格式化后的名称（如 'CapsLock', 'F12'）
     """
+    if key == 'alt_gr':
+        return '右 Alt'
     # 将下划线替换为空格，然后标题化
     return key.replace('_', ' ').title()
 
@@ -43,7 +47,11 @@ def _get_shortcuts_display() -> str:
         return '未配置快捷键'
 
     # 格式化每个快捷键名称
-    formatted = [_format_shortcut_name(sc['key']) for sc in enabled_shortcuts]
+    formatted = [
+        _format_shortcut_name(sc['key']) + ('（按住说话，松开停止）' if sc.get('hold_mode', True)
+                                          else '（按一次录音，再按一次停止）')
+        for sc in enabled_shortcuts
+    ]
     return '、'.join(formatted)
 
 
@@ -62,17 +70,21 @@ class TipsDisplay:
         console.rule('[bold #d55252]CapsWriter Offline Client[/]')
         console.print(f'\n版本：[bold green]{__version__}[/]')
 
+        installed = (Path(sys.executable).parent / 'installed.flag').exists()
+        server_step = ('识别服务随 Windows 启动。如果无法连接，请在「服务」中检查 CapsWriter Offline ASR。'
+                       if installed else '双击 start_server.exe 启动本地识别服务。')
+
         markdown = f'''
 
-项目地址：https://github.com/HaujetZhao/CapsWriter-Offline
+项目地址：https://github.com/lanizz/CapsWriter-Offline
 
 **CapsWriter-Offline** 是一个专为 Windows 打造的**完全离线**语音输入工具。
 
 使用步骤：
 
-1. 运行 **Server** 端，它作为「大脑」负责 AI 推理，约占用 1.5G 内存。
-2. 运行 **Client** 端，它作为「耳朵」负责听音和打字上屏。
-3. 按住快捷键（`{shortcuts_display}`）说话，松开即输入。
+1. {server_step}
+2. 打开要输入文字的应用，将光标放在输入框里。
+3. 使用 {shortcuts_display}。识别完成后文字会自动输入。
 4. 将音视频文件拖动到 **Client** 端 exe 文件后松开，可转录生成字幕。
 
 
@@ -88,7 +100,7 @@ class TipsDisplay:
 
 注意事项：
 
-1. 当前快捷键：`{shortcuts_display}`，可在 `config.py` 中修改。
+1. 可在 `config_client.py` 中修改录音快捷键。
 2. 如需在管理员权限运行的程序（如任务管理器、游戏）中输入，请**以管理员权限运行客户端**。
 3. 识别结果默认去除末尾逗句号。
 4. 录音保存功能：若检测到 `FFmpeg`，会以 `mp3` 压缩保存；否则保存为 `wav` 。
@@ -108,7 +120,7 @@ class TipsDisplay:
         """显示文件转录模式的启动提示"""
         console.print(f'\n版本：[bold green]{__version__}[/]')
 
-        markdown = '\n项目地址：https://github.com/HaujetZhao/CapsWriter-Offline'
+        markdown = '\n项目地址：https://github.com/lanizz/CapsWriter-Offline'
         console.print(Markdown(markdown), highlight=True)
         console.print(f'当前基文件夹：[cyan underline]{os.getcwd()}[/]')
         console.print(f'服务端地址： [cyan underline]{Config.addr}:{Config.port}[/]')

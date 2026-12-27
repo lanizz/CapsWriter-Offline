@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:bal="http://schemas.microsoft.com/wix/BalExtension">
+  <Bundle Name="CapsWriter Offline $(var.Version)" Manufacturer="CapsWriter Offline"
+          Version="$(var.Version).0" UpgradeCode="4C955144-A4B2-4609-AF46-204664900096"
+          IconSourceFile="$(var.Source)\assets\icon.ico" Compressed="yes">
+    <BootstrapperApplicationRef Id="WixStandardBootstrapperApplication.HyperlinkLicense">
+      <bal:WixStandardBootstrapperApplication LicenseUrl="" SuppressOptionsUI="yes"
+          LaunchTarget="[ProgramFiles64Folder]CapsWriter-Offline\start_client.exe" />
+    </BootstrapperApplicationRef>
+    <Chain>
+      <MsiPackage SourceFile="$(var.Msi)" Visible="no" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

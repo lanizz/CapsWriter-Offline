@@ -6,6 +6,10 @@ markdown
 
 # system, input, hardware
 keyboard
+pywin32; sys_platform == 'win32'
+psutil
+requests
+pydub
 pynput
 pyclip
 sounddevice

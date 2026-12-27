@@ -2,24 +2,56 @@
 
 ![demo](assets/demo.png)
 
-> **按住 CapsLock 说话，松开就上屏。就这么简单。**
+> **按一下右 Alt 开始说话，再按一下结束，识别结果自动填入当前输入框。**
 
 **CapsWriter-Offline** 是一个专为 Windows 打造的**完全离线**语音输入工具。
 
+## Windows 一键安装
+
+**[下载安装包（Windows 10/11 x64，约 1.5 GB）](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.2/CapsWriter-Offline-2.6.2-Setup-x64.exe)** · [下载完整版 ZIP](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.2/CapsWriter-Offline-2.6.2-win-x64.zip) · [全部版本](https://github.com/lanizz/CapsWriter-Offline/releases)
+
+安装包已包含客户端、识别服务端、Qwen3-ASR 1.7B 量化模型和推理运行库。语音输入无需安装 Python，也无需再下载模型。请预留至少 6 GB 可用空间。
+
+1. 首次安装前，退出旧版的客户端和服务端。如果以前手动设置了开机启动，请先关闭旧版自启，避免重复录音或占用端口。
+2. 双击文件名以 `Setup-x64.exe` 结尾的安装包，确认 Windows 管理员权限提示，点击 **Install（安装）**。
+3. 安装完成后点击 **Launch（启动）**，或从桌面打开 **CapsWriter 语音输入**。首次加载模型需要一点时间，等客户端提示连接成功再说话。
+
+服务端随 Windows 开机自动运行，客户端在你登录桌面后自动启动。**安装版无需再双击服务端**。先在记事本里试一句「今天下午三点开会」，用下表中的快捷键结束录音。
+
+## 默认快捷键
+
+| 快捷键 | 怎么用 |
+| --- | --- |
+| **右 Alt** | 按一下开始，松手说话，再按一下停止并识别。结果自动输入当前光标位置。 |
+| 鼠标侧键 `X2` | 按住说话，松开停止并识别。 |
+| Caps Lock | 仍用于切换大小写。 |
+
+录音时请保持目标输入框处于选中状态。切换输入框后，文字会输入识别完成时有焦点的位置。
+
 ## 🎙️ 录音与识别提示
 
-按住 `CapsLock` 或鼠标侧键 `X2` 说话，屏幕底部中央的悬浮窗会显示录音和识别状态。收到最终识别结果后，悬浮窗自动消失。
+先把光标放在输入框里。按一下右 `Alt` 后就可以松手说话，再按一下右 `Alt` 停止录音并开始识别。屏幕底部中央的悬浮窗会在收到最终结果后自动消失。
 
-| 按住说话 · 正在录音 | 松开按键 · 正在识别 |
+| 第一次按右 Alt · 正在录音 | 第二次按右 Alt · 正在识别 |
 | :---: | :---: |
 | ![录音时，蓝绿色波形随麦克风音量起伏](assets/voice-recording.png) | ![识别时，紫色圆点依次跳动](assets/voice-recognizing.png) |
 | 蓝绿色波形随音量起伏。 | 紫色圆点依次跳动，等待识别结果。 |
 
-已有识别服务的 Windows 64 位用户可直接下载 [客户端 2.6.1（ZIP）](https://github.com/lanizz/CapsWriter-Offline/releases/download/client-v2.6.1/CapsWriter-Offline-Client-2.6.1-win-x64.zip)。解压到独立目录，退出旧客户端，再运行新版 `start_client.exe`。
+## 免安装版
+
+下载上方的完整版 ZIP，解压到有写入权限的目录，先运行 `start_server.exe`，再运行 `start_client.exe`。两个程序都要保持运行。便携版不注册系统服务，也不设置开机启动。需要转录其他音视频格式时，可另外安装 [FFmpeg](https://ffmpeg.org/download.html)。
+
+## 配置、服务与卸载
+
+- **修改快捷键**：安装版按 `Win + R`，输入 `%LOCALAPPDATA%\CapsWriter-Offline`，打开 `config_client.py`，找到 `shortcuts`。右 Alt 对应 `key = 'alt_gr'`，`hold_mode = False` 表示按两次切换。保存后退出并重启客户端。便携版直接修改解压目录中的同名文件。
+- **检查服务**：按 `Win + R`，输入 `services.msc`，找到 **CapsWriter Offline ASR**。服务以 LocalService 身份运行，默认只监听 `127.0.0.1:6016`。如连接失败，请先退出占用该端口的旧服务端，再启动此服务。
+- **开机启动**：在 Windows「设置 → 应用 → 启动」中可以开关客户端自启。服务端在「服务」中单独管理。录音热键和悬浮窗需要登录后的客户端。
+- **升级与卸载**：先从托盘退出客户端，再在 Windows「已安装的应用」里卸载 CapsWriter Offline。卸载会移除服务、快捷方式和自启项，保留个人配置、录音和日记。便携版用户请先备份旧配置、日记和热词，避免直接覆盖新版的右 Alt 设置。
+- **可选 LLM**：默认不启用在线角色。使用 DeepSeek 角色时，可在用户环境变量中设置 `DEEPSEEK_API_KEY`，再启用对应角色。
 
 ## ✨ 核心特性
 
--   **语音输入**：按住 `CapsLock键` 或 `鼠标侧键X2` 说话，松开即输入，超低延迟，默认去除末尾逗句号。支持对讲机模式和单击录音模式。
+-   **语音输入**：单击右 `Alt` 开始或停止录音。也可以按住鼠标侧键说话，松开结束。
 -   **文件转录**：音视频文件往客户端 exe 一丢，字幕 (`.srt`)、文本 (`.txt`)、时间戳 (`.json`) 统统都有。
 -   **数字 ITN**：自动将「十五六个」转为「15~16个」，支持各种复杂数字格式。
 -   **热词替换**：在 `hot.txt` 记下偏僻词，通过音素模糊匹配，相似度大于阈值则强制替换。
@@ -80,20 +112,6 @@ CapsWriter 的特别之处在于追求：
 - 高度自定义的热词系统
 
 
-## 🎬 快速开始
-
-1.  **准备环境**：确保安装了 [VC++ 运行库](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist)。若要使用文件转录功能，还需安装 [ffmpeg](https://ffmpeg.org/download.html) 并确保其在系统 PATH 中。
-2.  **下载解压**：下载 [Latest Release](https://github.com/HaujetZhao/CapsWriter-Offline/releases/latest) 里的软件本体，再到 [Models Release](https://github.com/HaujetZhao/CapsWriter-Offline/releases/tag/models) 下载模型压缩包，将模型解压，放入 `models` 文件夹中对应模型的文件夹里。
-3.  **启动服务**：双击 `start_server.exe`，**它会自动最小化到托盘菜单**。
-4.  **启动听写**：双击 `start_client.exe`，**它会自动最小化到托盘菜单**。
-5.  **开始录音**：按住 `CapsLock键` 或 `鼠标侧键X2` 就可以说话了！
-
-
-## ⚙️ 个性化配置
-
-所有的设置都在根目录的 `config_server.py` 和 `config_client.py` 里，可直接编辑。
-
-
 ## 🛠️ 常见问题
 
 
@@ -106,11 +124,11 @@ A: 到 `年/月/assets` 文件夹中检查录音文件，看是不是没有录�
 **Q: 想要隐藏黑窗口？**  
 A: 点击托盘菜单即可隐藏黑窗口。
 
-**Q: 如何开机启动？**  
-A: `Win+R` 输入 `shell:startup` 打开启动文件夹，将服务端、客户端的快捷方式放进去即可。
+**Q: 如何开机启动？**
+
+A: 安装版已自动配置。便携版可将服务端和客户端的快捷方式放入 `shell:startup`。
 
 更多问题请参阅 [docs/常见问题.md](docs/常见问题.md)。
-
 
 ## 🚀 我的其他优质项目推荐
 
@@ -123,7 +141,6 @@ A: `Win+R` 输入 `shell:startup` 打开启动文件夹，将服务端、客户�
 | [**图标生成器**](https://github.com/HaujetZhao/Font-Awesome-Icon-Generator-HTML) | 使用 Font-Awesome 生成网站 Icon | [点击即用](https://haujetzhao.github.io/Font-Awesome-Icon-Generator-HTML/) |
 | [**五笔编码反查**](https://github.com/HaujetZhao/wubi86-revert-query) | 86 五笔编码在线反查 | [点击即用](https://haujetzhao.github.io/wubi86-revert-query/) |
 | [**快捷键映射图**](https://github.com/HaujetZhao/ShortcutMapper_Chinese) | 可视化、交互式的快捷键映射图 (中文版) | [点击即用](https://haujetzhao.github.io/ShortcutMapper_Chinese/) |
-
 
 ## ❤️ 致谢
 

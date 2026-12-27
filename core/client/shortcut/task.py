@@ -8,7 +8,6 @@
 from __future__ import annotations
 import asyncio
 import time
-from threading import Event
 from typing import TYPE_CHECKING, Optional
 
 from . import logger
@@ -47,13 +46,8 @@ class ShortcutTask:
         self.recording_start_time: float = 0.0
         self.is_recording: bool = False
 
-        # hold_mode 状态跟踪
+        # 单击模式下标记按键是否仍按住
         self.pressed: bool = False
-        self.released: bool = True
-        self.event: Event = Event()
-
-        # 线程池（用于 countdown）
-        self.pool = None
 
         # 录音状态动画
         self._status = Status('开始录音', spinner='point')

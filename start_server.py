@@ -1,11 +1,11 @@
-# coding: utf-8
 from multiprocessing import freeze_support
-from core.server.app import CapsWriterServer
+import sys
 
 if __name__ == '__main__':
-    # 启用对 PyInstaller 打包后的多进程支持
     freeze_support()
-    
-    # 直接实例化并启动门面类即可
-    # 环境初始化职责已下放至 CapsWriterServer
-    CapsWriterServer().start()
+    if '--service' in sys.argv:
+        from core.server_service import run_service
+        run_service()
+    else:
+        from core.server.app import CapsWriterServer
+        CapsWriterServer().start()

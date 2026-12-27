@@ -3,6 +3,9 @@ sherpa-onnx
 numpy
 gguf
 onnxruntime-directml
+soundfile
+sentencepiece
+pywin32; sys_platform == 'win32'
 
 # basic
 rich

@@ -85,7 +85,6 @@ class ShortcutManager:
 
             task = ShortcutTask(self.app, shortcut)
             task._manager_ref = lambda: self  # 弱引用，用于回调
-            task.pool = self._pool
             task.threshold = shortcut.get_threshold(Config.threshold)
             self.tasks[shortcut.key] = task
 
@@ -165,10 +164,7 @@ class ShortcutManager:
         """处理鼠标按键释放事件"""
         # 单击模式
         if not task.shortcut.hold_mode:
-            if task.pressed:
-                task.pressed = False
-                task.released = True
-                task.event.set()
+            task.pressed = False
             return
 
         # 长按模式

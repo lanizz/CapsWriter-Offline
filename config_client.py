@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 # 版本信息
-__version__ = '2.6.1'
+__version__ = '2.6.2'
 
 # 项目根目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,10 +17,10 @@ class ClientConfig:
     # 快捷键配置列表
     shortcuts = [
         {
-            'key': 'caps_lock',     # 监听大写锁定键
+            'key': 'alt_gr',        # 右 Alt 键
             'type': 'keyboard',     # 是键盘快捷键
-            'suppress': True,      # 阻塞按键（短按会补发）
-            'hold_mode': True,      # 长按模式
+            'suppress': True,       # 避免触发应用菜单
+            'hold_mode': False,     # 按一次开始，再按一次停止并识别
             'enabled': True         # 启用此快捷键
         },
         {

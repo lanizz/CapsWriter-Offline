@@ -5,6 +5,7 @@
 检查配置的语音模型文件是否存在，如果不存在则提供下载链接。
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -69,7 +70,8 @@ def check_model() -> None:
     - 'qwen_asr'
 
         ''', style='bright_red')
-        input('按回车退出')
+        if not os.getenv('CAPSWRITER_SERVICE'):
+            input('按回车退出')
         sys.exit(1)
 
     # 检查所有必需的文件
@@ -101,7 +103,8 @@ def check_model() -> None:
         error_msg += '\n'
         
         logger.error(error_msg)
-        input('按回车退出')
+        if not os.getenv('CAPSWRITER_SERVICE'):
+            input('按回车退出')
         sys.exit(1)
 
     # 所有必需文件检查通过

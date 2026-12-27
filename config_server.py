@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 # 版本信息
-__version__ = '2.6'
+__version__ = '2.6.2'
 
 # 项目根目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # 服务端配置
 class ServerConfig:
-    addr = '0.0.0.0'
+    addr = '127.0.0.1' if os.getenv('CAPSWRITER_SERVICE') else '0.0.0.0'
     port = '6016'
 
     # 语音模型选择：'qwen_asr', 'fun_asr_nano', 'sensevoice', 'paraformer'
@@ -19,7 +19,7 @@ class ServerConfig:
     format_num = True       # 输出时是否将中文数字转为阿拉伯数字
     format_spell = True     # 输出时是否调整中英之间的空格
 
-    enable_tray = True        # 是否启用托盘图标功能
+    enable_tray = not os.getenv('CAPSWRITER_SERVICE')        # 是否启用托盘图标功能
     hotwords_path = Path() / 'hot-server.txt' # 全局热词配置文件路径
 
     # 日志配置

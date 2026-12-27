@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .state import ClientState
 from . import logger
-from config_client import ClientConfig as Config, __version__
+from config_client import BASE_DIR, ClientConfig as Config, __version__
 from core.tools.signal_handler import register_signal
 from .state import console
 from .connection import WebSocketManager
@@ -46,7 +46,7 @@ class CapsWriterClient:
     """
     def __init__(self):
         # 确保正确的工作目录
-        self.base_dir = Path(__file__).parents[2]
+        self.base_dir = Path(BASE_DIR)
         os.chdir(self.base_dir)
             
         # 初始化事件循环

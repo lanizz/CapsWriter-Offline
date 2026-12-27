@@ -7,6 +7,7 @@ WebSocket 管理器 (SocketManager)
 """
 
 import asyncio
+import os
 import functools
 import websockets
 from config_server import ServerConfig as Config
@@ -45,6 +46,8 @@ class SocketManager:
         
         # 0. 启动前自检环境
         if not self._check_port():
+            if os.getenv("CAPSWRITER_SERVICE"):
+                raise OSError(f"Port {Config.port} is already in use")
             input("\n按回车键退出...")
             return 
 
@@ -67,6 +70,7 @@ class SocketManager:
             Config.addr,
             Config.port,
             subprotocols=["binary"],
+            origins=[None] if os.getenv("CAPSWRITER_SERVICE") else None,
             max_size=None
         ) as server:
             self._server = server  # 保存 server 引用，用于外部关闭

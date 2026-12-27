@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="CapsWriter Offline" Manufacturer="CapsWriter Offline"
+           Language="2052" Codepage="936" Version="$(var.Version)" UpgradeCode="B86B5EC2-449D-4FC4-A744-FAE19242AC24">
+    <Package InstallerVersion="500" Platform="x64" InstallScope="perMachine"
+             Compressed="yes" Description="CapsWriter Offline 语音输入" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更新的 CapsWriter，请先卸载新版。" />
+    <Media Id="1" Cabinet="program.cab" EmbedCab="yes" CompressionLevel="low" />
+    <Media Id="2" Cabinet="model.cab" EmbedCab="yes" CompressionLevel="mszip" />
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon"/>
+    <Icon Id="AppIcon" SourceFile="$(var.Source)\assets\icon.ico"/>
+    <Property Id="WINDOWSMAJOR">
+      <RegistrySearch Id="WindowsMajorVersion" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentMajorVersionNumber" Type="raw" Win64="yes"/>
+    </Property>
+    <Condition Message="需要 Windows 10 或 11 的 64 位系统。">Installed OR (VersionNT64 AND WINDOWSMAJOR)</Condition>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="CapsWriter-Offline">
+          <Component Id="RecognitionService" Guid="*" Win64="yes">
+            <File Id="ServerExe" Source="$(var.Source)\start_server.exe" KeyPath="yes" DiskId="1"/>
+            <ServiceInstall Id="RegisterASR" Name="CapsWriterASR" DisplayName="CapsWriter Offline ASR"
+                            Description="本地语音识别服务。仅监听本机，供 CapsWriter 客户端使用。"
+                            Account="NT AUTHORITY\LocalService" Arguments="--service" Type="ownProcess"
+                            Start="auto" ErrorControl="normal" Vital="yes"/>
+            <ServiceControl Id="ControlASR" Name="CapsWriterASR" Start="install" Stop="both" Remove="uninstall" Wait="yes"/>
+          </Component>
+          <Component Id="DesktopClient" Guid="*" Win64="yes">
+            <File Id="ClientExe" Source="$(var.Source)\start_client.exe" KeyPath="yes" DiskId="1"/>
+            <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                           Name="CapsWriterOffline" Value="&quot;[#ClientExe]&quot;" Type="string"/>
+            <Shortcut Id="ClientStartMenu" Directory="ProgramMenuFolder" Name="CapsWriter 语音输入"
+                      Target="[#ClientExe]" WorkingDirectory="INSTALLDIR" Icon="AppIcon"/>
+            <Shortcut Id="ClientDesktop" Directory="DesktopFolder" Name="CapsWriter 语音输入"
+                      Target="[#ClientExe]" WorkingDirectory="INSTALLDIR" Icon="AppIcon"/>
+          </Component>
+          <Component Id="ProfileMarker" Guid="*" Win64="yes">
+            <File Source="$(var.Marker)" Name="installed.flag" DiskId="1" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="DesktopFolder"/>
+    </Directory>
+    <Feature Id="Complete" Title="CapsWriter Offline" Level="1">
+      <ComponentRef Id="RecognitionService"/>
+      <ComponentRef Id="DesktopClient"/>
+      <ComponentRef Id="ProfileMarker"/>
+      <ComponentGroupRef Id="Payload"/>
+    </Feature>
+  </Product>
+</Wix>
