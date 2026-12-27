@@ -174,6 +174,7 @@ class ResultProcessor:
                     logger.debug(f"连接异常中断: {e}")
                     break
 
+            self.app.indicator.disconnected()
             console.print(f'[bold red]已断开服务端连接[/bold red]\n')
             self._cleanup()
             
@@ -190,6 +191,7 @@ class ResultProcessor:
         delay = message.time_complete - message.time_submit
 
         if message.is_final:
+            self.app.indicator.clear(message.task_id)
             logger.info(f"收到最终识别结果: {text}, 时延: {delay:.2f}s")
         else:
             logger.debug(

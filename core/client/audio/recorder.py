@@ -66,18 +66,18 @@ class AudioRecorder:
     
     async def _send_message(self, message: AudioMessage) -> None:
         """发送消息到服务端"""
-        if not self._ws_manager.is_connected:
-            if message.is_final:
+        success = False
+        try:
+            if not self._ws_manager.is_connected:
+                if message.is_final:
+                    console.print('    服务端未连接，无法发送\n')
+                    logger.warning("服务端未连接，无法发送音频数据")
+                return
+            success = await self._ws_manager.send(message)
+        finally:
+            if message.is_final and not success:
+                self.app.indicator.clear(message.task_id)
                 self.state.pop_audio_file(message.task_id)
-                console.print('    服务端未连接，无法发送\n')
-                logger.warning("服务端未连接，无法发送音频数据")
-            return
-        
-        # 使用 WebSocketManager 发送协议消息
-        success = await self._ws_manager.send(message)
-        if not success and message.is_final:
-            self.state.pop_audio_file(message.task_id)
-            # 具体错误日志由 WebSocketManager 记录
     
     async def record_and_send(self) -> None:
         """
@@ -105,10 +105,12 @@ class AudioRecorder:
                 self.state.queue_in.task_done()
                 
                 if task['type'] == 'begin':
+                    self.app.indicator.start(self.task_id)
                     self._start_time = task['time']
                     logger.debug(f"录音开始，时间戳: {self._start_time}")
                     
                 elif task['type'] == 'data':
+                    self.app.indicator.update_level(self.task_id, task['data'])
                     # 在阈值之前积攒音频数据
                     if task['time'] - self._start_time < Config.threshold:
                         self._cache.append(task['data'])
@@ -152,6 +154,7 @@ class AudioRecorder:
                     asyncio.create_task(self._send_message(message))
                     
                 elif task['type'] == 'finish':
+                    self.app.indicator.recognize(self.task_id)
                     # 如果有缓存的数据未发送，先发送缓存
                     if self._cache:
                         data = np.concatenate(self._cache)
@@ -201,6 +204,7 @@ class AudioRecorder:
                     break
 
         except asyncio.CancelledError:
+            self.app.indicator.clear(self.task_id)
             # 录音被取消（短按时间过短 / 单击模式超时取消）。
             # 此时本会话的 begin 以及阈值前积攒的 data 可能还残留在全局
             # queue_in 中，而该队列由所有录音会话共用。若不清理，下一次
@@ -220,6 +224,7 @@ class AudioRecorder:
             raise
 
         except Exception as e:
+            self.app.indicator.clear(self.task_id)
             logger.error(f"录音任务错误: {e}", exc_info=True)
     
     def get_file_manager(self) -> Optional[AudioFileManager]:

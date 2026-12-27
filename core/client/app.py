@@ -23,6 +23,7 @@ from .manager import (
     MicRunner, FileRunner
 )
 from .audio.stream import AudioStreamManager
+from .ui.voice_indicator import VoiceIndicator
 from .shortcut.shortcut_manager import ShortcutManager
 from .shortcut.shortcut_config import Shortcut
 
@@ -74,6 +75,7 @@ class CapsWriterClient:
 
         # 实例化硬件资源管理组件
         self.stream = AudioStreamManager(self)
+        self.indicator = VoiceIndicator()
         self.shortcut = ShortcutManager(self, [Shortcut(**sc) for sc in Config.shortcuts])
         self.udp = UDPController(self.shortcut)
 
@@ -90,6 +92,7 @@ class CapsWriterClient:
         self.udp.stop()
         self.shortcut.stop()
         self.stream.stop()
+        self.indicator.clear()
 
         # 2. 托盘资源
         self.tray.stop()

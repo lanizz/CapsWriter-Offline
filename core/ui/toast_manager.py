@@ -117,6 +117,7 @@ class ToastMessageManager:
 
         self._initialized = True
         self.message_queue: Queue[ToastMessage] = Queue()
+        self.ui_queue: Queue[Callable] = Queue()
         self.is_running = False
         self.active_windows: List = []  # 运行时类型，避免循环导入
         self.root: Optional[tk.Tk] = None
@@ -164,6 +165,9 @@ class ToastMessageManager:
     def _process_queue(self) -> None:
         """处理队列中的消息"""
         try:
+            while not self.ui_queue.empty():
+                callback = self.ui_queue.get_nowait()
+                callback(self.root)
             if not self.message_queue.empty():
                 msg = self.message_queue.get_nowait()
                 msg_id = getattr(msg, '_id', 'unknown')
