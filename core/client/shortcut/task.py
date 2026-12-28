@@ -68,6 +68,11 @@ class ShortcutTask:
         """启动录音任务"""
         logger.info(f"[{self.shortcut.key}] 触发：开始录音")
 
+        # 仅在录音会话中打开音频输入设备，识别和空闲期间保持关闭。
+        if self.app.stream.start() is None:
+            logger.error(f"[{self.shortcut.key}] 麦克风启动失败，未开始录音")
+            return
+
         # 记录开始时间
         self.recording_start_time = time.time()
         self.is_recording = True
@@ -95,6 +100,8 @@ class ShortcutTask:
         """取消录音任务（时间过短）"""
         logger.debug(f"[{self.shortcut.key}] 取消录音任务（时间过短）")
 
+        # 关闭音频设备后再结束状态，确保停止录音时释放麦克风。
+        self.app.stream.stop()
         self.is_recording = False
         self.state.stop_recording()
         self._status.stop()
@@ -106,6 +113,8 @@ class ShortcutTask:
         """完成录音任务"""
         logger.info(f"[{self.shortcut.key}] 释放：完成录音")
 
+        # 识别在麦克风关闭后进行，不占用输入设备。
+        self.app.stream.stop()
         self.is_recording = False
         self.state.stop_recording()
         self._status.stop()

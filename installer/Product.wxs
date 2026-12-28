@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="CapsWriter Offline" Manufacturer="CapsWriter Offline"
-           Language="2052" Codepage="936" Version="$(var.Version)" UpgradeCode="B86B5EC2-449D-4FC4-A744-FAE19242AC24">
+  <Product Id="*" Name="$(var.ProductName)" Manufacturer="CapsWriter Offline"
+           Language="2052" Codepage="936" Version="$(var.Version)" UpgradeCode="$(var.ProductUpgradeCode)">
     <Package InstallerVersion="500" Platform="x64" InstallScope="perMachine"
              Compressed="yes" Description="CapsWriter Offline 语音输入" />
     <MajorUpgrade DowngradeErrorMessage="已安装更新的 CapsWriter，请先卸载新版。" />
@@ -21,11 +21,19 @@
         <Directory Id="INSTALLDIR" Name="CapsWriter-Offline">
           <Component Id="RecognitionService" Guid="*" Win64="yes">
             <File Id="ServerExe" Source="$(var.Source)\start_server.exe" KeyPath="yes" DiskId="1"/>
+            <?if $(var.IncludeModel) = yes ?>
             <ServiceInstall Id="RegisterASR" Name="CapsWriterASR" DisplayName="CapsWriter Offline ASR"
                             Description="本地语音识别服务。仅监听本机，供 CapsWriter 客户端使用。"
                             Account="NT AUTHORITY\LocalService" Arguments="--service" Type="ownProcess"
                             Start="auto" ErrorControl="normal" Vital="yes"/>
             <ServiceControl Id="ControlASR" Name="CapsWriterASR" Start="install" Stop="both" Remove="uninstall" Wait="yes"/>
+            <?else?>
+            <ServiceInstall Id="RegisterASR" Name="CapsWriterASR" DisplayName="CapsWriter Offline ASR"
+                            Description="本地语音识别服务。仅监听本机，供 CapsWriter 客户端使用。"
+                            Account="NT AUTHORITY\LocalService" Arguments="--service" Type="ownProcess"
+                            Start="demand" ErrorControl="normal" Vital="yes"/>
+            <ServiceControl Id="ControlASR" Name="CapsWriterASR" Stop="both" Remove="uninstall" Wait="yes"/>
+            <?endif?>
           </Component>
           <Component Id="DesktopClient" Guid="*" Win64="yes">
             <File Id="ClientExe" Source="$(var.Source)\start_client.exe" KeyPath="yes" DiskId="1"/>

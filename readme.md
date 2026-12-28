@@ -8,7 +8,7 @@
 
 ## Windows 一键安装
 
-**[下载安装包（Windows 10/11 x64，约 1.5 GB）](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.2/CapsWriter-Offline-2.6.2-Setup-x64.exe)** · [下载完整版 ZIP](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.2/CapsWriter-Offline-2.6.2-win-x64.zip) · [全部版本](https://github.com/lanizz/CapsWriter-Offline/releases)
+**[下载安装包（Windows 10/11 x64，约 1.5 GB）](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.3/CapsWriter-Offline-2.6.3-Setup-x64.exe)** · [不含模型的轻量安装包](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.3/CapsWriter-Offline-2.6.3-Setup-Lite-x64.exe) · [下载完整版 ZIP](https://github.com/lanizz/CapsWriter-Offline/releases/download/v2.6.3/CapsWriter-Offline-2.6.3-win-x64.zip) · [全部版本](https://github.com/lanizz/CapsWriter-Offline/releases)
 
 安装包已包含客户端、识别服务端、Qwen3-ASR 1.7B 量化模型和推理运行库。语音输入无需安装 Python，也无需再下载模型。请预留至少 6 GB 可用空间。
 
@@ -18,6 +18,8 @@
 
 服务端随 Windows 开机自动运行，客户端在你登录桌面后自动启动。**安装版无需再双击服务端**。先在记事本里试一句「今天下午三点开会」，用下表中的快捷键结束录音。
 
+轻量安装包不含语音模型，安装后暂时无法识别。需要另外下载 Qwen3-ASR 模型，并解压到安装目录下 `models\Qwen3-ASR\Qwen3-ASR-1.7B`；再到 Windows「服务」中启动 **CapsWriter Offline ASR**，并将启动类型设为“自动”。模型下载地址和目录结构见[模型说明](docs/模型下载的若干问题.md)。轻量版客户端会在登录时启动，服务需在模型准备完成后手动启动。完整版和轻量版不要同时安装；要切换版本，请先卸载当前版本。
+
 ## 默认快捷键
 
 | 快捷键 | 怎么用 |
@@ -26,7 +28,7 @@
 | 鼠标侧键 `X2` | 按住说话，松开停止并识别。 |
 | Caps Lock | 仍用于切换大小写。 |
 
-录音时请保持目标输入框处于选中状态。切换输入框后，文字会输入识别完成时有焦点的位置。
+麦克风只在录音期间打开，结束或取消录音后立即关闭；空闲和识别期间不会占用麦克风。录音时请保持目标输入框处于选中状态。切换输入框后，文字会输入识别完成时有焦点的位置。
 
 ## 🎙️ 录音与识别提示
 

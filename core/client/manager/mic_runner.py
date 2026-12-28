@@ -33,8 +33,7 @@ class MicRunner:
         # 2. UI 提示
         TipsDisplay.show_mic_tips()
 
-        # 3. 开启运行组件 (音频流、快捷键监听)
-        self.app.stream.start()
+        # 3. 开启快捷键监听。音频设备仅在实际录音时打开。
         self.app.shortcut.start()
         
         # 4. 开启 UDP 控制 (如果启用)
